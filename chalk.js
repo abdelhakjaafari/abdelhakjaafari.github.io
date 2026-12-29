@@ -91,7 +91,7 @@
     ctx.globalAlpha = 1;
   }
   function tick(t) {
-    clock += Math.min(50, t - last); last = t;
+    clock += Math.min(200, t - last); last = t;
     if (playing && clock - began > HOLD) show((now + 1) % scenes.length);
     paint(); frame = requestAnimationFrame(tick);
   }
