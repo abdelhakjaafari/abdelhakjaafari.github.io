@@ -4,7 +4,7 @@
 (() => {
   const root = document.getElementById('game'); if (!root) return;
   const L = document.documentElement.lang === 'en' ? 1 : 0, T = (fr, en) => [fr, en][L];
-  const PARTS = 3, WORK = 1000, REBALANCE = 800, RUSH = 30, LIMIT = 18, MAX = 4, GAP = 24;
+  const PARTS = 3, WORK = 1000, REBALANCE = 800, RUSH = 30, LIMIT = 18, MAX = 4;
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
   const button = (text, fn, cls) => { const b = el('button', cls, text); b.type = 'button'; b.onclick = fn; return b; };
 
@@ -14,17 +14,19 @@
   const count = el('p', 'g-count'), title = el('h3'), say = el('p', 'g-say'), act = el('div', 'g-act'), mission = el('div', 'g-mission');
   say.setAttribute('aria-live', 'polite'); mission.append(count, title, say, act);
   const rows = Array.from({ length: PARTS }, (_, i) => {
-    const row = el('div', 'g-row'), lag = el('span', 'g-lag'), lane = el('div', 'g-lane'), who = el('div', 'g-who'), name = el('span'), bar = el('i');
+    const row = el('div', 'g-row'), lag = el('span', 'g-lag'), lane = el('div', 'g-lane'), who = el('div', 'g-who'), face = el('b', 'g-face'), name = el('strong'), state = el('span', 'g-state'), bar = el('i');
+    const label = el('div'); label.append(name, state); face.setAttribute('aria-hidden', 'true');
     const head = el('div', 'g-part'); head.append(el('strong', '', 'Partition ' + (i + 1)), lag);
-    lane.setAttribute('aria-hidden', 'true'); who.append(name, bar); row.append(head, lane, who);
-    return { row, lag, lane, who, name, bar };
+    lane.setAttribute('aria-hidden', 'true'); who.append(face, label, bar); row.append(head, lane, who);
+    return { row, lag, lane, who, face, name, state, bar };
   });
-  const topic = el('div', 'g-topic'); topic.append(...rows.map(r => r.row));
+  const topic = el('div', 'g-topic'); const heads = el('div', 'g-heads'); heads.append(el('span'), el('span', '', T('Files d’attente dans Kafka', 'Waiting lines in Kafka')), el('span', '', T('Consommateurs', 'Consumers')));
+  topic.append(heads, ...rows.map(r => r.row));
   const minus = button('−', () => resize(-1)), plus = button('+', () => resize(1)), size = el('span', 'g-size');
   minus.setAttribute('aria-label', T('Retirer un consommateur', 'Remove a consumer')); plus.setAttribute('aria-label', T('Ajouter un consommateur', 'Add a consumer'));
   const crew = el('div', 'g-crew'); crew.append(minus, size, plus);
   const idle = el('p', 'g-idle'), total = el('p', 'g-total'), foot = el('div', 'g-foot'); foot.append(crew, idle, total);
-  root.append(mission, topic, foot);
+  const field = el('div', 'g-field'); field.append(topic, foot); root.append(mission, field);
 
   // ---- simulation
   const letter = i => 'ABCD'[i];
@@ -62,9 +64,10 @@
     rows.forEach((r, p) => {
       const c = reader(p), n = queues[p].length, busy = c && c.part === p;
       r.lag.textContent = T(`${n} en attente`, `${n} waiting`);
-      r.name.textContent = pause > 0 ? T('Réorganisation…', 'Rebalancing…') : T('Consommateur ', 'Consumer ') + c.id;
+      r.face.textContent = c.id; r.name.textContent = T('Consommateur ', 'Consumer ') + c.id;
+      r.state.textContent = pause > 0 ? T('Se réorganise', 'Rebalancing') : busy ? T('Lit un document', 'Reading') : n ? T('Occupé ailleurs', 'Busy elsewhere') : T('Libre', 'Free');
       r.who.classList.toggle('busy', !!busy && pause <= 0); r.bar.style.transform = `scaleX(${busy ? Math.min(1, c.t / WORK) : 0})`;
-      queues[p].forEach((d, i) => { d.node.style.transform = `translateX(${-i * GAP}px)`; });
+      queues[p].forEach((d, i) => { d.node.style.transform = `translateX(calc(var(--gap) * ${-i}))`; });
     });
     size.textContent = group.length + T(group.length > 1 ? ' consommateurs' : ' consommateur', group.length > 1 ? ' consumers' : ' consumer');
     minus.disabled = group.length < 2 || step === 3 || (step === 2 && phase !== 'won'); plus.disabled = group.length >= MAX || step === 0 || (step === 2 || step === 3);

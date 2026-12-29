@@ -113,7 +113,7 @@
     const r = canvas.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
     W = r.width; H = r.height; canvas.width = W * dpr; canvas.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const small = innerWidth <= 820, story = document.querySelector('.story').offsetHeight;
-    const a = small ? { x: 16, y: 70, w: W - 32, h: document.querySelector('h1').offsetTop + document.querySelector('.intro').offsetTop - 80 } : { x: W * .46, y: 80, w: W * .5, h: H - story - 100 };
+    const a = small ? { x: 16, y: 70, w: W - 32, h: document.querySelector('h1').offsetTop + document.querySelector('.intro').offsetTop - 80 } : { x: W * .46, y: 80, w: document.querySelector('nav').getBoundingClientRect().right - W * .46, h: H - story - 100 };
     const s = Math.min(a.w / 100, a.h / 80); box = { s, x: a.x + (a.w - 100 * s) / 2, y: a.y + (a.h - 80 * s) / 2 };
     const n = small ? 2600 : 6000;
     if (dust.length !== n) dust = Array.from({ length: n }, () => ({ r: 1.1 + Math.random() * 1.5, a: .45 + Math.random() * .55 }));
