@@ -55,7 +55,7 @@
       if (c.part < 0) for (let k = 0; k < mine.length; k++) { const p = mine[(c.turn + k) % mine.length]; if (queues[p].length) { c.part = p; c.t = 0; c.turn = (c.turn + k + 1) % mine.length; break; } }
       if (c.part < 0) continue;
       c.t += dt;
-      if (c.t >= WORK) { const d = queues[c.part].shift(); d.node.classList.add('out'); setTimeout(() => d.node.remove(), 300); done++; c.part = -1; }
+      if (c.t >= WORK) { const d = queues[c.part].shift(); d.node.classList.add('gone'); setTimeout(() => d.node.remove(), 300); done++; c.part = -1; }
     }
   }
   function draw() {
