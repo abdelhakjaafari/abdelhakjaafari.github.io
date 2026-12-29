@@ -6,6 +6,8 @@
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   const CHALK = '#f3f7f1', YELLOW = '#ffd35c', HOLD = 6500, FLY = 1500;
 
+  const L = document.documentElement.lang === 'en' ? 1 : 0; // texts are [French, English]
+
   const line = (c, ...p) => { c.beginPath(); c.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) c.lineTo(p[i], p[i + 1]); c.stroke(); };
   const dot = (c, x, y, r) => { c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); };
   const text = (c, s, x, y, size) => { c.font = `700 ${size}px "Bricolage Grotesque","Trebuchet MS",sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(s, x, y); };
@@ -22,19 +24,25 @@
   const FLOW = [22, 40, 78, 40], BRANCH = [10, 56, 28, 56, 42, 28, 62, 28, 76, 56, 92, 56], TILTS = [0, Math.PI / 3, -Math.PI / 3];
 
   const scenes = [
-    { label: 'Hello', say: "I'm Abdelhak. Here is my story in chalk.",
+    { label: ['Bonjour', 'Hello'],
+      say: ['Je suis Abdelhak. Voici mon histoire, à la craie.', "I'm Abdelhak. Here is my story in chalk."],
       draw(c) { text(c, 'Abdelhak', 50, 36, 22); yellow(c); c.lineWidth = 1.6; line(c, 6, 53, 30, 51, 60, 53, 94, 50); } },
-    { label: '2022', say: '2022. I built a web platform where students and supervisors manage final-year projects.',
+    { label: ['2022', '2022'],
+      say: ['2022. J’ai créé une plateforme web où étudiants et encadrants gèrent les projets de fin d’études.', '2022. I built a web platform where students and supervisors manage final-year projects.'],
       draw(c) { c.strokeRect(12, 12, 76, 56); line(c, 12, 23, 88, 23); [18, 24, 30].forEach(x => dot(c, x, 17.5, 1.5)); yellow(c); c.lineWidth = 2.6; line(c, 36, 35, 25, 45.5, 36, 56); line(c, 64, 35, 75, 45.5, 64, 56); line(c, 54, 33, 46, 58); } },
-    { label: 'Teacher', say: '2022 to 2023. I taught physics and computer science to high-school students.',
+    { label: ['Professeur', 'Teacher'],
+      say: ['2022 à 2023. J’ai enseigné la physique et l’informatique à des lycéens.', '2022 to 2023. I taught physics and computer science to high-school students.'],
       draw(c) { c.lineWidth = 1; TILTS.forEach(t => { c.beginPath(); c.ellipse(50, 40, 38, 13, t, 0, 7); c.stroke(); }); yellow(c); dot(c, 50, 40, 5); },
       run: t => TILTS.map((k, i) => orbit(t * 1.7 + i * 2.1, k)) },
-    { label: "Master's", say: "2023 to 2025. I earned a Master's degree in software engineering and business intelligence in Rabat.",
+    { label: ['Master', "Master's"],
+      say: ['2023 à 2025. J’ai obtenu un master en génie logiciel et business intelligence à Rabat.', "2023 to 2025. I earned a Master's degree in software engineering and business intelligence in Rabat."],
       draw(c) { c.beginPath(); c.moveTo(50, 14); c.lineTo(92, 32); c.lineTo(50, 50); c.lineTo(8, 32); c.closePath(); c.stroke(); c.beginPath(); c.moveTo(27, 41); c.lineTo(27, 56); c.quadraticCurveTo(50, 70, 73, 56); c.lineTo(73, 41); c.stroke(); yellow(c); line(c, 50, 32, 84, 38, 84, 58); dot(c, 84, 61, 3.4); } },
-    { label: 'Backend', say: '2025. I built a Java service that reads documents, using Spring Boot, Kafka, OCR and an LLM.',
+    { label: ['Backend', 'Backend'],
+      say: ['2025. J’ai développé un service Java qui lit des documents, avec Spring Boot, Kafka, OCR et un LLM.', '2025. I built a Java service that reads documents, using Spring Boot, Kafka, OCR and an LLM.'],
       draw(c) { c.beginPath(); c.moveTo(3, 24); c.lineTo(15, 24); c.lineTo(21, 30); c.lineTo(21, 56); c.lineTo(3, 56); c.closePath(); c.stroke(); [36, 42, 48].forEach(y => line(c, 7, y, 17, y)); c.strokeRect(35, 28, 30, 24); text(c, 'Kafka', 50, 40.5, 9); c.lineWidth = .8; line(c, 22, 40, 34, 40); line(c, 66, 40, 78, 40); yellow(c); text(c, '{ }', 88, 39, 17); },
       run: t => [0, .25, .5, .75].map(o => along(FLOW, (t * .28 + o) % 1)).filter(p => p[0] < 34 || p[0] > 66) },
-    { label: 'Now', say: 'Now. I take part in open source, and I am looking for a backend or full-stack role.',
+    { label: ['Aujourd’hui', 'Now'],
+      say: ['Aujourd’hui. Je participe à l’open source et je cherche un poste backend ou full-stack.', 'Now. I take part in open source, and I am looking for a backend or full-stack role.'],
       draw(c) { line(c, 6, 56, 94, 56); [10, 28, 52, 76, 92].forEach(x => dot(c, x, 56, 3.4)); yellow(c); line(c, 28, 56, 42, 28, 62, 28, 76, 56); dot(c, 42, 28, 3.4); dot(c, 62, 28, 3.4); },
       run: t => [0, .5].map(o => along(BRANCH, (t * .16 + o) % 1)) }
   ];
@@ -69,7 +77,7 @@
     began = instant ? -1e9 : clock;
   }
   function show(i, instant) {
-    now = i; caption.textContent = scenes[i].say;
+    now = i; caption.textContent = scenes[i].say[L];
     [...list.querySelectorAll('button')].forEach((b, n) => n === i ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'));
     aim(scenes[i], instant || still.matches);
     if (!frame) paint();
@@ -100,7 +108,7 @@
     if (go && !frame) { last = performance.now(); frame = requestAnimationFrame(tick); }
     if (!go && frame) { cancelAnimationFrame(frame); frame = 0; }
   }
-  function setPlaying(on) { playing = on; toggle.textContent = on ? 'Pause' : 'Play'; wake(); if (!on) setTimeout(wake, FLY + 1300); }
+  function setPlaying(on) { playing = on; toggle.textContent = on ? 'Pause' : ['Lecture', 'Play'][L]; wake(); if (!on) setTimeout(wake, FLY + 1300); }
   function size() {
     const r = canvas.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
     W = r.width; H = r.height; canvas.width = W * dpr; canvas.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -111,7 +119,7 @@
     if (dust.length !== n) dust = Array.from({ length: n }, () => ({ r: 1.1 + Math.random() * 1.5, a: .45 + Math.random() * .55 }));
   }
 
-  scenes.forEach((s, i) => { const li = document.createElement('li'), b = document.createElement('button'); b.type = 'button'; b.textContent = s.label; b.onclick = () => { setPlaying(false); show(i); wake(); }; li.append(b); list.append(li); });
+  scenes.forEach((s, i) => { const li = document.createElement('li'), b = document.createElement('button'); b.type = 'button'; b.textContent = s.label[L]; b.onclick = () => { setPlaying(false); show(i); wake(); }; li.append(b); list.append(li); });
   toggle.onclick = () => setPlaying(!playing);
   if (still.matches) toggle.hidden = true;
   still.addEventListener('change', () => { toggle.hidden = still.matches; setPlaying(!still.matches); show(now, true); });

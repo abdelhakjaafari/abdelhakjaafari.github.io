@@ -19,6 +19,7 @@ nav,.intro,.story{position:relative}
 nav{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:22px 0}
 nav a{text-decoration:none;padding:8px 0}
 nav a:hover{text-decoration:underline}
+.lang{border-left:1px solid #ffffff66;padding-left:clamp(12px,2vw,28px)!important}
 .me{font-family:var(--display);font-weight:700;font-size:1.2rem;white-space:nowrap}
 .links{display:flex;gap:clamp(14px,2.5vw,32px)}
 .intro{margin:auto 0;width:min(40%,560px);padding:24px 0}
@@ -87,6 +88,6 @@ footer>p{margin-top:18px;color:var(--dust)}
   .jobs article,.know{grid-template-columns:1fr}
   .grid{grid-template-columns:1fr}
 }
-@media(max-width:480px){.links{gap:12px;font-size:1rem}.me{font-size:1.05rem}}
+@media(max-width:480px){.links a:not(.lang):not([href="#contact"]){display:none}.links{gap:12px;font-size:1rem}.me{font-size:1.05rem}}
 @keyframes drop{to{top:calc(100% - 28px)}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.pipe::after,.pipe h3{animation:none}}
